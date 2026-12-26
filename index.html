@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlyingHeart Animation - अंजलि</title>
+  <style>
+    /* Reset default margins and padding */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      background: radial-gradient(circle at center, #3b0024 0%, #1d0016 55%, #0d000c 100%);
+      color: #fff;
+      position: relative;
+    }
+
+    /* Background floating hearts layer (Red, Blue & Pink short hearts) */
+    #flying-hearts-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .flying-heart {
+      position: absolute;
+      bottom: -50px;
+      opacity: 0;
+      animation: flyUp linear infinite;
+      user-select: none;
+    }
+
+    @keyframes flyUp {
+      0% {
+        transform: translateY(0) translateX(0);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.9;
+      }
+      50% {
+        transform: translateY(-52vh) translateX(18px);
+        opacity: 0.8;
+      }
+      85% {
+        opacity: 0.6;
+      }
+      100% {
+        transform: translateY(-110vh) translateX(-16px);
+        opacity: 0;
+      }
+    }
+
+    /* Video-like Top Progress Bar (Stories / Reels style) */
+    .story-bars {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 92%;
+      max-width: 440px;
+      display: flex;
+      gap: 4px;
+      z-index: 10;
+    }
+
+    .story-bar {
+      flex: 1;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .story-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff80ab, #ff4081);
+      border-radius: 4px;
+      transition: width 0.3s linear;
+    }
+
+    .story-bar-fill.done {
+      width: 100%;
+    }
+
+    /* Main Video Card Container */
+    .video-frame {
+      position: relative;
+      z-index: 5;
+      width: 92%;
+      max-width: 440px;
+      min-height: 72vh;
+      padding: 28px 22px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 105, 180, 0.28);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 35px rgba(255, 64, 129, 0.2);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    /* Subtle top label */
+    .step-badge {
+      font-size: 13px;
+      color: #ffb6c1;
+      background: rgba(255, 105, 180, 0.16);
+      border: 1px solid rgba(255, 105, 180, 0.35);
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 18px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Center Pink Heart (calm, glowing float - no harsh heartbeat jump) */
+    .main-heart {
+      font-size: 86px;
+      margin-bottom: 18px;
+      filter: drop-shadow(0 0 22px #ff4081) drop-shadow(0 0 42px rgba(255, 64, 129, 0.65));
+      animation: smoothFloat 3.5s ease-in-out infinite;
+      user-select: none;
+    }
+
+    @keyframes smoothFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* Message text with cinematic fade */
+    #message {
+      font-size: 21px;
+      line-height: 1.65;
+      color: #fff;
+      text-shadow: 0 0 14px rgba(255, 105, 180, 0.8);
+      min-height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: pre-line;
+      transition: opacity 0.45s ease;
+      padding: 0 6px;
+    }
+
+    /* Interactive Buttons */
+    .btn-container {
+      margin-top: 26px;
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .action-btn {
+      padding: 12px 24px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-yes {
+      background: linear-gradient(135deg, #ff4081, #e91e63);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(255, 64, 129, 0.65);
+    }
+
+    .btn-yes:hover, .btn-yes:active {
+      transform: translateY(-2px);
+      box-shadow: 0 0 26px rgba(255, 64, 129, 0.95);
+    }
+
+    .btn-no {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffd1e6;
+      border: 1px solid rgba(255, 105, 180, 0.45);
+    }
+
+    .btn-no:hover, .btn-no:active {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* Hint message when clicking No */
+    #hint-msg {
+      color: #ff9ec4;
+      font-size: 14px;
+      margin-top: 14px;
+      min-height: 22px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+  <!-- Continuous Red, Blue & Pink Flying Hearts -->
+  <div id="flying-hearts-layer" aria-hidden="true"></div>
+
+  <!-- Top Video-Style Story Bars -->
+  <div class="story-bars" id="story-bars" aria-hidden="true"></div>
+
+  <!-- Centered Video Frame Card -->
+  <div class="video-frame">
+    <div id="step-badge" class="step-badge">1 / 12</div>
+    <div class="main-heart" aria-hidden="true">💖</div>
+    <h2 id="message"></h2>
+
+    <div class="btn-container" id="btn-container">
+      <button class="action-btn btn-yes" id="btn-yes">हाँ, कहो 💕</button>
+      <button class="action-btn btn-no" id="btn-no">नहीं 🙈</button>
+    </div>
+
+    <p id="hint-msg"></p>
+  </div>
+
+  <script>
+    // 12 Interactive Video-Style Slides for अंजलि (No Back button, natural teasing tone)
+    const steps = [
+      {
+        text: "मैं तुमसे कुछ कहना चाहता हूँ...\nक्या तुम्हारी परमिशन है? 😊",
+        yes: "हाँ, कहो",
+        no: "नहीं",
+        noHint: "अरे प्लीज़ एक बार 'हाँ, कहो' दबाओ ना... बहुत ज़रूरी बात है! 🥺"
+      },
+      {
+        text: "सोच लो...\nकहूँ या ना कहूँ? 🤭",
+        yes: "कह दूँ क्या?",
+        no: "मत कहो 🙈",
+        noHint: "अब यहाँ तक आ गई हो तो सुन ही लो ना, अंजलि! ✨"
+      },
+      {
+        text: "थोड़ा डर लग रहा है, पर दिल की बात है...\nसच में सुनना चाहती हो?",
+        yes: "हाँ, बोलो ना",
+        no: "डर लग रहा है 😅",
+        noHint: "डरने की कोई बात नहीं, बस प्यार भरी बात है! 💓"
+      },
+      {
+        text: "अच्छा ठीक है, फिर आगे बढ़ते हैं...\nरेडी हो? 🌸",
+        yes: "हाँ, रेडी हूँ",
+        no: "अभी नहीं 🤭",
+        noHint: "दिल थाम लो और 'हाँ, रेडी हूँ' पर क्लिक करो! 💖"
+      },
+      {
+        text: "✨ एक छोटी सी Wish तुम्हारे लिए ✨\nदुआ है कि तुम्हारी ज़िंदगी हमेशा खुशियों से भरी रहे,\nऔर तुम्हारे चेहरे की प्यारी मुस्कान कभी कम न हो। 💗",
+        yes: "आगे की बात सुनोगी?",
+        no: "नहीं 😌",
+        noHint: "अब असली दिल की बात आने वाली है, आगे दबाओ ना! 🥰"
+      },
+      {
+        text: "🌹 शायरी 1:\n\"तुम हँसती हो तो जैसे मौसम खिल जाता है,\nतुम्हें देखकर ही मेरे दिल को सुकून मिल जाता है।\"",
+        yes: "अगली लाइन...",
+        no: "बस यहीं रुकूँ? 🙈",
+        noHint: "अरे आगे तो और भी ख़ूबसूरत लाइनें हैं! 💖"
+      },
+      {
+        text: "🌹 शायरी 2:\n\"लाखों लोग हैं इस दुनिया में, पर न जाने क्यों,\nदिल को सिर्फ़ तुम्हारा ही साथ सबसे अच्छा लगता है।\"",
+        yes: "कह दूँ क्या?",
+        no: "नहीं सुनना 😜",
+        noHint: "इतनी जल्दी रुक गई? 'कह दूँ क्या?' दबाकर देखो! ✨"
+      },
+      {
+        text: "🌹 शायरी 3:\n\"शब्द कम पड़ जाते हैं जब तुम्हारी तारीफ़ करनी हो,\nबस इतना समझ लो, तुम मेरी सबसे प्यारी आदत हो।\"",
+        yes: "और सुनना है?",
+        no: "छोड़ो ना 🙈",
+        noHint: "दिल की बात अभी पूरी नहीं हुई है अंजलि! 💓"
+      },
+      {
+        text: "🌹 शायरी 4:\n\"चाँद-तारों की ख़्वाहिश किसे है,\nमेरे लिए तो तुम्हारी एक प्यारी सी मुस्कान ही काफ़ी है।\"",
+        yes: "आगे दबाओ ना",
+        no: "बस करो 😅",
+        noHint: "बस थोड़ी सी और लाइनें बची हैं, प्लीज़ आगे दबाओ! 🌹"
+      },
+      {
+        text: "🌹 शायरी 5:\n\"वक़्त चाहे कैसा भी हो, हर मोड़ पर साथ निभाऊँगा,\nअगर तुम हाथ थाम लो, तो सारी दुनिया भुला जाऊँगा।\"",
+        yes: "अगली लाइन...",
+        no: "सोचने दो 🤭",
+        noHint: "अब तो हम सबसे ख़ास सवाल के बहुत क़रीब हैं! 🥰"
+      },
+      {
+        text: "🌹 शायरी 6:\n\"दिल के हर पन्ने पर बस तुम्हारा ही नाम लिखा है,\nतुम मिल जाओ तो जैसे मेरी हर दुआ क़बूल हो जाए।\"\nडर तो नहीं लग रहा ना? कह दूँ क्या?",
+        yes: "हाँ, कह दो 💍",
+        no: "थोड़ा डर लग रहा है 🙈",
+        noHint: "डरने की कोई बात नहीं, बस दिल से 'हाँ, कह दो' दबाओ! 💕"
+      },
+      {
+        text: "💖 अंजलि, क्या तुम मेरी ज़िंदगी बनोगी? 💖\n(Will you be mine forever?)",
+        yes: "हाँ 💖",
+        no: "नहीं",
+        noHint: "अरे इतना सब कहने के बाद 'नहीं' कैसे चलेगा! 🥹",
+        isFinal: true
+      }
+    ];
+
+    const flyingLayer = document.getElementById("flying-hearts-layer");
+    const storyBarsEl = document.getElementById("story-bars");
+    const stepBadge = document.getElementById("step-badge");
+    const messageEl = document.getElementById("message");
+    const btnYes = document.getElementById("btn-yes");
+    const btnNo = document.getElementById("btn-no");
+    const btnContainer = document.getElementById("btn-container");
+    const hintMsg = document.getElementById("hint-msg");
+
+    // Create Red, Blue, and Pink short flying hearts in the background
+    const heartEmojis = ["❤️", "💙", "💖", "💗", "❤️", "💙", "💕", "🩷"];
+    function spawnHearts(count) {
+      flyingLayer.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "flying-heart";
+        el.textContent = heartEmojis[i % heartEmojis.length];
+        el.style.left = `${Math.random() * 94 + 2}%`;
+        el.style.fontSize = `${Math.random() * 14 + 16}px`;
+        el.style.animationDuration = `${Math.random() * 4 + 4.5}s`;
+        el.style.animationDelay = `${Math.random() * 5}s`;
+        flyingLayer.appendChild(el);
+      }
+    }
+    spawnHearts(24);
+
+    // Build top video progress bars
+    const barFills = [];
+    steps.forEach(() => {
+      const bar = document.createElement("div");
+      bar.className = "story-bar";
+      const fill = document.createElement("div");
+      fill.className = "story-bar-fill";
+      bar.appendChild(fill);
+      storyBarsEl.appendChild(bar);
+      barFills.push(fill);
+    });
+
+    let currentStep = 0;
+
+    // Update top story-style progress bars statically based on manual step
+    function updateBars() {
+      barFills.forEach((fill, idx) => {
+        if (idx <= currentStep) {
+          fill.style.width = "100%";
+        } else {
+          fill.style.width = "0%";
+        }
+      });
+    }
+
+    function renderStep() {
+      const step = steps[currentStep];
+      messageEl.style.opacity = "0";
+      hintMsg.style.opacity = "0";
+      updateBars();
+
+      setTimeout(() => {
+        stepBadge.textContent = `${currentStep + 1} / ${steps.length}`;
+        messageEl.textContent = step.text;
+        btnYes.textContent = step.yes;
+        btnNo.textContent = step.no;
+        btnNo.style.transform = "translate(0, 0)";
+        messageEl.style.opacity = "1";
+      }, 220);
+    }
+
+    btnYes.addEventListener("click", () => {
+      const step = steps[currentStep];
+      if (step.isFinal) {
+        stepBadge.textContent = "💖 Forever 💖";
+        messageEl.style.opacity = "0";
+        setTimeout(() => {
+          messageEl.textContent = "Thank You So Much अंजलि! 🥰💖\nतुमने मेरा दिन और मेरी ज़िंदगी दोनों ख़ूबसूरत बना दी!\nI Love You Forever! 💕✨";
+          messageEl.style.opacity = "1";
+          btnContainer.innerHTML = `<button class="action-btn btn-yes" onclick="location.reload()">फिर से देखो 🔁</button>`;
+          hintMsg.textContent = "✨ दिल से शुक्रिया ✨";
+          hintMsg.style.opacity = "1";
+          spawnHearts(40);
+        }, 220);
+      } else {
+        currentStep++;
+        renderStep();
+      }
+    });
+
+    btnNo.addEventListener("click", () => {
+      const step = steps[currentStep];
+      hintMsg.textContent = step.noHint;
+      hintMsg.style.opacity = "1";
+      if (step.isFinal) {
+        const randX = (Math.random() - 0.5) * 100;
+        const randY = (Math.random() - 0.5) * 50;
+        btnNo.style.transform = `translate(${randX}px, ${randY}px)`;
+      }
+    });
+
+    // Start on load (100% manual control, no timers)
+    renderStep();
+  </script>
+</body>
+</html>
